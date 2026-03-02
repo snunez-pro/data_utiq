@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTIQ — Guía Técnica Completa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300;1,700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ── DESIGN TOKENS ─────────────────────────────────────── */
+        :root {
+            --red:       #e30613;
+            --red-dark:  #b80510;
+            --red-soft:  #fdf1f1;
+            --ink:       #0e0f14;
+            --ink-80:    #1c1e27;
+            --ink-60:    #3a3d4d;
+            --ink-30:    #8a8fa8;
+            --ink-10:    #e8eaf2;
+            --paper:     #f9f8f5;
+            --white:     #ffffff;
+            --gold:      #c8a96e;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body:    'Sora', sans-serif;
+
+            --radius-sm:  8px;
+            --radius-md:  16px;
+            --radius-lg:  28px;
+            --radius-xl:  40px;
+        }
+
+        /* ── RESET & BASE ──────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── ANIMATION SETUP ───────────────────────────────────── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+        }
+        .reveal.stagger-1 { transition-delay: 0.1s; }
+        .reveal.stagger-2 { transition-delay: 0.2s; }
+        .reveal.stagger-3 { transition-delay: 0.3s; }
+        .reveal.stagger-4 { transition-delay: 0.4s; }
+        .reveal.stagger-5 { transition-delay: 0.5s; }
+        .reveal.visible  { opacity: 1; transform: translateY(0); }
+
+        /* ── WRAPPER ───────────────────────────────────────────── */
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: var(--white);
+            box-shadow: 0 0 0 1px var(--ink-10), 0 40px 120px rgba(0,0,0,.10);
+            overflow: hidden;
+        }
+
+        /* ── HEADER ────────────────────────────────────────────── */
+        .header {
+            background: var(--ink);
+            color: var(--white);
+            padding: 64px 72px 56px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -120px; right: -80px;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(227,6,19,.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .header-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+        .logo-text {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 22px;
+            color: var(--white);
+            letter-spacing: -.5px;
+        }
+        .header-divider { width: 1px; height: 20px; background: rgba(255,255,255,.2); }
+        .header-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--ink-30);
+        }
+
+        .header-title {
+            font-family: var(--font-display);
+            font-size: clamp(38px, 5vw, 60px);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -.03em;
+            margin-bottom: 20px;
+            max-width: 720px;
+        }
+        .header-title em {
+            font-style: italic;
+            font-weight: 300;
+            color: var(--red);
+        }
+
+        .header-sub {
+            font-size: 15px;
+            color: rgba(255,255,255,.55);
+            max-width: 520px;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        /* ── MARKET BAR ─────────────────────────────────────────── */
+        .market-bar {
+            background: var(--red);
+            padding: 12px 72px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 24px;
+        }
+        .market-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.7);
+        }
+        .market-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 20px;
+            list-style: none;
+        }
+        .market-list li {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .market-list li::before {
+            content: '';
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.6);
+        }
+
+        /* ── SECTION WRAPPER ────────────────────────────────────── */
+        .content { padding: 0 72px; }
+
+        /* ── DEFINITION BLOCK ───────────────────────────────────── */
+        .definition {
+            border-top: 1px solid var(--ink-10);
+            border-bottom: 1px solid var(--ink-10);
+            padding: 48px 0;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .definition-icon {
+            width: 52px; height: 52px;
+            border-radius: var(--radius-md);
+            background: var(--red-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--red);
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        .definition-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--ink-30);
+            margin-bottom: 12px;
+        }
+        .definition-text {
+            font-size: 16px;
+            line-height: 1.75;
+            color: var(--ink-60);
+            font-weight: 300;
+        }
+        .definition-text strong { font-weight: 600; color: var(--ink); }
+
+        /* ── SECTION TITLE ──────────────────────────────────────── */
+        .section-wrap { padding: 72px 0; border-bottom: 1px solid var(--ink-10); }
+        .section-wrap:last-of-type { border-bottom: none; }
+
+        .section-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .section-number {
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--red);
+            letter-spacing: .1em;
+        }
+        .section-rule { flex: 1; height: 1px; background: var(--ink-10); max-width: 40px; }
+        .section-tag {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--ink-30);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 700;
+            letter-spacing: -.025em;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+        .section-title em { font-style: italic; font-weight: 300; }
+        .section-desc {
+            font-size: 14px;
+            color: var(--ink-60);
+            max-width: 480px;
+            line-height: 1.75;
+            font-weight: 300;
+            margin-bottom: 48px;
+        }
+
+        /* ── FLOW STEPS ─────────────────────────────────────────── */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .flow-step {
+            position: relative;
+            padding: 28px;
+            border: 1px solid var(--ink-10);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            transition: border-color .25s, box-shadow .25s;
+            cursor: default;
+        }
+        .flow-step:hover {
+            border-color: var(--red);
+            box-shadow: 0 4px 24px rgba(227,6,19,.07);
+        }
+        .flow-step-n {
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--red);
+            letter-spacing: .1em;
+            margin-bottom: 14px;
+        }
+        .flow-step-icon {
+            width: 40px; height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+        .flow-step-icon.off  { background: #f0f2f8; color: var(--ink-60); }
+        .flow-step-icon.red  { background: var(--red-soft); color: var(--red); }
+        .flow-step-icon.blue { background: #eef4ff; color: #3b6fdb; }
+
+        .flow-step h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+        .flow-step p {
+            font-size: 13px;
+            color: var(--ink-60);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+        .flow-step p strong { font-weight: 600; color: var(--ink); }
+
+        /* ── PASSES TABLE ───────────────────────────────────────── */
+        .passes-section {
+            margin-top: 48px;
+            padding-top: 48px;
+            border-top: 1px solid var(--ink-10);
+        }
+        .passes-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .passes-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+        .passes-subtitle {
+            font-size: 12px;
+            color: var(--ink-30);
+            font-weight: 400;
+        }
+
+        .passes-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .passes-table thead tr {
+            border-bottom: 2px solid var(--ink);
+        }
+        .passes-table th {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--ink-30);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        .passes-table th:first-child { padding-left: 0; }
+        .passes-table th:last-child  { padding-right: 0; text-align: right; }
+
+        .passes-table tbody tr {
+            border-bottom: 1px solid var(--ink-10);
+            transition: background .2s;
+        }
+        .passes-table tbody tr:hover { background: var(--red-soft); }
+        .passes-table tbody tr:last-child { border-bottom: none; }
+
+        .passes-table td {
+            padding: 18px 16px;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .passes-table td:first-child { padding-left: 0; }
+        .passes-table td:last-child  { padding-right: 0; text-align: right; }
+
+        .pass-name {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .pass-green  { background: #e8f5e9; color: #2e7d32; }
+        .pass-blue   { background: #e3f0ff; color: #1a56cc; }
+        .pass-purple { background: #f0eaff; color: #6b21a8; }
+        .pass-orange { background: #fff3e0; color: #b45309; }
+
+        .pass-desc { font-weight: 300; color: var(--ink-60); line-height: 1.5; }
+        .pass-ttl  { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+        /* ── DARK SECTION (Implications) ────────────────────────── */
+        .dark-section {
+            background: var(--ink);
+            color: var(--white);
+            padding: 72px;
+            position: relative;
+            overflow: hidden;
+        }
+        .dark-section::before {
+            content: '';
+            position: absolute;
+            bottom: -100px; right: -100px;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(227,6,19,.12) 0%, transparent 70%);
+        }
+
+        .dark-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 16px;
+        }
+        .dark-title {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 4vw, 40px);
+            font-weight: 700;
+            letter-spacing: -.025em;
+            line-height: 1.1;
+            margin-bottom: 52px;
+        }
+        .dark-title em { font-style: italic; font-weight: 300; color: rgba(255,255,255,.5); }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: rgba(255,255,255,.06);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        .tech-card {
+            background: rgba(255,255,255,.03);
+            padding: 32px;
+            transition: background .25s;
+        }
+        .tech-card:hover { background: rgba(255,255,255,.07); }
+        .tech-card-icon {
+            width: 44px; height: 44px;
+            border-radius: var(--radius-sm);
+            background: rgba(227,6,19,.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            color: var(--red);
+            margin-bottom: 20px;
+        }
+        .tech-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: rgba(255,255,255,.9);
+        }
+        .tech-card p {
+            font-size: 13px;
+            color: rgba(255,255,255,.45);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+        .tech-card p strong { font-weight: 600; color: rgba(255,255,255,.7); }
+
+        /* ── CONTROL SECTION ────────────────────────────────────── */
+        .control-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: start;
+        }
+        .control-cards { margin-top: 36px; display: flex; flex-direction: column; gap: 16px; }
+        .control-card {
+            padding: 24px 28px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--ink-10);
+            border-left: 3px solid var(--red);
+            background: var(--white);
+            transition: box-shadow .25s, border-left-color .25s;
+        }
+        .control-card:hover { box-shadow: 0 6px 28px rgba(0,0,0,.06); }
+        .control-card:nth-child(2) { border-left-color: var(--ink); }
+        .control-card-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--ink-30);
+            margin-bottom: 8px;
+        }
+        .control-card p { font-size: 13px; color: var(--ink-60); line-height: 1.65; font-weight: 300; }
+        .control-card p strong { font-weight: 600; color: var(--ink); }
+
+        /* ── PHONE MOCKUP ───────────────────────────────────────── */
+        .phone-wrap { display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; }
+        .phone {
+            width: 260px;
+            border: 8px solid var(--ink);
+            border-radius: 36px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 30px 80px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.15);
+            position: relative;
+        }
+        .phone-notch {
+            background: var(--ink);
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+        .phone-notch .time { font-size: 10px; font-weight: 700; color: white; letter-spacing: .05em; }
+        .phone-notch .icons { display: flex; gap: 6px; font-size: 9px; color: white; }
+
+        .phone-body { padding: 24px 20px; }
+        .phone-app-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 20px;
+        }
+        .phone-app-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+        .phone-app-name {
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--red);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+        .phone-headline {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+        .phone-sub {
+            font-size: 10px;
+            color: var(--ink-60);
+            font-weight: 300;
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+        .phone-visual {
+            background: var(--red-soft);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .phone-icons-row { display: flex; gap: 12px; align-items: center; font-size: 20px; color: var(--red); }
+        .phone-icons-row .main { font-size: 32px; }
+        .phone-badge {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--red-dark);
+        }
+        .phone-btn {
+            width: 100%;
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 100px;
+            padding: 12px;
+            font-family: var(--font-body);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            cursor: pointer;
+        }
+        .phone-toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-top: 1px solid var(--ink-10);
+        }
+        .phone-toggle-label { font-size: 10px; font-weight: 600; color: var(--ink-60); }
+        .phone-toggle {
+            width: 32px; height: 18px;
+            background: var(--red);
+            border-radius: 100px;
+            position: relative;
+            cursor: pointer;
+        }
+        .phone-toggle::after {
+            content: '';
+            position: absolute;
+            width: 14px; height: 14px;
+            background: white;
+            border-radius: 50%;
+            top: 2px; right: 2px;
+            transition: right .2s;
+        }
+        .phone-toggle.off { background: var(--ink-10); }
+        .phone-toggle.off::after { right: calc(100% - 16px); }
+
+        /* ── FOOTER ─────────────────────────────────────────────── */
+        .footer {
+            background: var(--ink);
+            padding: 40px 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer-brand { display: flex; align-items: center; gap: 10px; }
+        .footer-logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 18px;
+            color: white;
+            letter-spacing: -.04em;
+        }
+        .footer-caption {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.3);
+        }
+        .footer-socials { display: flex; gap: 16px; }
+        .footer-socials a {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            color: rgba(255,255,255,.4);
+            text-decoration: none;
+            transition: background .2s, color .2s;
+        }
+        .footer-socials a:hover { background: var(--red); color: white; }
+
+        /* ── RESPONSIVE ─────────────────────────────────────────── */
+        @media (max-width: 780px) {
+            .content  { padding: 0 28px; }
+            .header   { padding: 40px 28px; }
+            .market-bar { padding: 12px 28px; }
+            .flow-grid { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: 1fr; }
+            .control-grid { grid-template-columns: 1fr; }
+            .dark-section { padding: 48px 28px; }
+            .footer   { padding: 28px; flex-direction: column; gap: 20px; text-align: center; }
+            .definition { grid-template-columns: 1fr; }
+            .phone-wrap { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+
+    <!-- ══════════ HEADER ══════════ -->
+    <header class="header">
+        <div class="header-eyebrow reveal">
+            <div class="header-logo">
+                <div class="logo-dot"></div>
+                <span class="logo-text">utiq</span>
+            </div>
+            <div class="header-divider"></div>
+            <span class="header-label">Guía Técnica 2024</span>
+        </div>
+        <h1 class="header-title reveal stagger-1">
+            El Nuevo<br>
+            Identificador<br>
+            <em>Digital Europeo</em>
+        </h1>
+        <p class="header-sub reveal stagger-2">
+            La infraestructura de consentimiento auténtico telco-powered que reemplaza las cookies de terceros con privacidad por diseño.
+        </p>
+    </header>
+
+    <!-- ══════════ MARKET BAR ══════════ -->
+    <div class="market-bar reveal">
+        <span class="market-label">Mercados activos</span>
+        <ul class="market-list">
+            <li>España</li>
+            <li>Alemania</li>
+            <li>Francia</li>
+            <li>Austria</li>
+            <li>Italia</li>
+            <li>Reino Unido</li>
+        </ul>
+    </div>
+
+    <div class="content">
+
+        <!-- ══════════ DEFINITION ══════════ -->
+        <div class="definition">
+            <div class="definition-icon reveal">
+                <i class="fa-solid fa-circle-nodes"></i>
+            </div>
+            <div class="reveal stagger-1">
+                <div class="definition-title">¿Qué es exactamente UTIQ?</div>
+                <p class="definition-text">
+                    Una infraestructura de <strong>consentimiento auténtico</strong> e identificador <strong>telco-powered</strong> diseñada para que editores y anunciantes reconozcan audiencias para personalización y medición <strong>solo</strong> cuando el usuario otorga su permiso explícito y navega desde la conexión de un operador participante (Movistar, Orange, Jazztel, Simyo).
+                </p>
+            </div>
+        </div>
+
+        <!-- ══════════ SECTION 1: FLUJO ══════════ -->
+        <div class="section-wrap">
+            <div class="section-eyebrow reveal">
+                <span class="section-number">01 —</span>
+                <div class="section-rule"></div>
+                <span class="section-tag">Arquitectura</span>
+            </div>
+            <h2 class="section-title reveal stagger-1">Flujo de <em>Funcionamiento</em></h2>
+            <p class="section-desc reveal stagger-2">Cómo la señal de red se transforma en identificadores de marketing respetando la privacidad del usuario en cada paso.</p>
+
+            <div class="flow-grid">
+                <div class="flow-step reveal stagger-1">
+                    <div class="flow-step-n">PASO 01</div>
+                    <div class="flow-step-icon off"><i class="fa-solid fa-toggle-off"></i></div>
+                    <h4>OFF por Defecto</h4>
+                    <p>La tecnología no se activa hasta que el usuario consiente explícitamente en el site integrado. Cero datos sin permiso.</p>
+                </div>
+                <div class="flow-step reveal stagger-2">
+                    <div class="flow-step-n">PASO 02</div>
+                    <div class="flow-step-icon red"><i class="fa-solid fa-signal"></i></div>
+                    <h4>Network Signal</h4>
+                    <p>El operador genera un identificador usando la <strong>IP + Referencia de cuenta</strong>. Utiq no identifica al usuario a partir de esta señal ni la comparte con terceros.</p>
+                </div>
+                <div class="flow-step reveal stagger-3">
+                    <div class="flow-step-n">PASO 03</div>
+                    <div class="flow-step-icon blue"><i class="fa-solid fa-key"></i></div>
+                    <h4>Signal → Consentpass</h4>
+                    <p>Utiq mapea la señal a un <strong>Consentpass</strong> (valor aleatorio) que actúa como base para derivar los identificadores de marketing.</p>
+                </div>
+                <div class="flow-step reveal stagger-4">
+                    <div class="flow-step-n">PASO 04</div>
+                    <div class="flow-step-icon red"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                    <h4>Derivación de Passes</h4>
+                    <p>Del Consentpass se derivan <strong>martechpass, adtechpass, attributionpass</strong> y <strong>conversionpass</strong>, cada uno con su ámbito y duración definidos.</p>
+                </div>
+            </div>
+
+            <!-- PASSES TABLE -->
+            <div class="passes-section">
+                <div class="passes-header reveal">
+                    <span class="passes-title">Ecosistema de Passes</span>
+                    <span class="passes-subtitle">Identificadores derivados y su ciclo de vida</span>
+                </div>
+                <table class="passes-table reveal stagger-1">
+                    <thead>
+                        <tr>
+                            <th>Pass / ID</th>
+                            <th>Función</th>
+                            <th>Ciclo de vida</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="pass-name pass-green">martechpass <span style="opacity:.6">(mtid)</span></span></td>
+                            <td class="pass-desc">Personalización y first-party audiences del publisher/anunciante.</td>
+                            <td class="pass-ttl">90 días</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pass-name pass-blue">adtechpass <span style="opacity:.6">(atid)</span></span></td>
+                            <td class="pass-desc">Uso en OpenRTB, match determinista y control de frecuencia (cifrado).</td>
+                            <td class="pass-ttl">Refresh cada 48h</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pass-name pass-purple">attributionpass</span></td>
+                            <td class="pass-desc">Medición de impacto; se refresca incluso cada 10 minutos en el lado del anunciante.</td>
+                            <td class="pass-ttl">Refresh corto</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pass-name pass-orange">conversionpass</span></td>
+                            <td class="pass-desc">Cruza exposición y conversión sin permitir targeting directo.</td>
+                            <td class="pass-ttl">Reconciliación</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+
+    <!-- ══════════ DARK SECTION: IMPLICATIONS ══════════ -->
+    <div class="dark-section">
+        <div class="dark-eyebrow reveal">02 — Implicaciones Técnicas</div>
+        <h2 class="dark-title reveal stagger-1">Aspectos Técnicos<br><em>a considerar</em></h2>
+        <div class="tech-grid">
+            <div class="tech-card reveal stagger-1">
+                <div class="tech-card-icon"><i class="fa-solid fa-house-user"></i></div>
+                <h4>Contexto "Hogar"</h4>
+                <p>En banda ancha fija (WiFi), el marketing se basa en los <strong>miembros del hogar</strong> vinculados a la IP pública del router.</p>
+            </div>
+            <div class="tech-card reveal stagger-2">
+                <div class="tech-card-icon"><i class="fa-solid fa-database"></i></div>
+                <h4>LocalStorage</h4>
+                <p>Los valores residen en el navegador (<strong>utiqPass</strong>) y pueden ser leídos por wrappers como Prebid.js sin fricción adicional.</p>
+            </div>
+            <div class="tech-card reveal stagger-3">
+                <div class="tech-card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h4>Estado TCF</h4>
+                <p>Al chequear el consentimiento fuera de los flujos TCF estándar, puede requerir ajustes específicos en el <strong>stack publicitario</strong> existente.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- ══════════ SECTION 3: CONTROL ══════════ -->
+        <div class="section-wrap">
+            <div class="section-eyebrow reveal">
+                <span class="section-number">03 —</span>
+                <div class="section-rule"></div>
+                <span class="section-tag">Gestión de Permisos</span>
+            </div>
+
+            <div class="control-grid">
+                <div>
+                    <h2 class="section-title reveal stagger-1">Revocación<br>y <em>Control</em></h2>
+                    <p class="section-desc reveal stagger-2" style="margin-bottom:0">
+                        El consentimiento se gestiona <strong>por conexión</strong>: si cambias de red (WiFi → Datos), el ámbito de gestión se adapta automáticamente.
+                    </p>
+                    <div class="control-cards">
+                        <div class="control-card reveal stagger-3">
+                            <div class="control-card-title">Portal Consenthub</div>
+                            <p>Centraliza todos los permisos del usuario. Incluye la opción de <strong>bloqueo preventivo por 365 días</strong> para quienes deseen optar fuera por defecto.</p>
+                        </div>
+                        <div class="control-card reveal stagger-4">
+                            <div class="control-card-title">Gestión Local</div>
+                            <p>Los sitios integrados deben incluir una página tipo <strong>"Manage Utiq"</strong> para revocar el permiso de forma inmediata, en cumplimiento del RGPD.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phone-wrap reveal stagger-2">
+                    <div class="phone">
+                        <div class="phone-notch">
+                            <span class="time">16:52</span>
+                            <span class="icons">
+                                <i class="fa-solid fa-wifi"></i>
+                                <i class="fa-solid fa-battery-full"></i>
+                            </span>
+                        </div>
+                        <div class="phone-body">
+                            <div class="phone-app-header">
+                                <div class="phone-app-dot"></div>
+                                <span class="phone-app-name">consenthub</span>
+                            </div>
+                            <div class="phone-headline">Tu elección sigue siendo tuya</div>
+                            <p class="phone-sub">Gestiona tu identidad digital y tu consentimiento por conexión de red.</p>
+                            <div class="phone-visual">
+                                <div class="phone-icons-row">
+                                    <i class="fa-solid fa-laptop"></i>
+                                    <i class="fa-solid fa-mobile-screen main"></i>
+                                    <i class="fa-solid fa-tv"></i>
+                                </div>
+                                <span class="phone-badge">Identificador de red</span>
+                            </div>
+                            <div class="phone-toggle-row">
+                                <span class="phone-toggle-label">Wifi — Movistar</span>
+                                <div class="phone-toggle" id="t1"></div>
+                            </div>
+                            <div class="phone-toggle-row">
+                                <span class="phone-toggle-label">Datos — Orange</span>
+                                <div class="phone-toggle off" id="t2"></div>
+                            </div>
+                            <button class="phone-btn" style="margin-top:16px">Accede a tu consenthub →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <footer class="footer">
+        <div class="footer-brand">
+            <div class="footer-logo-dot"></div>
+            <span class="footer-logo-text">utiq</span>
+        </div>
+        <span class="footer-caption">Infografía Técnica · Documentación para Telcos y Publishers · 2024</span>
+        <div class="footer-socials">
+            <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+    </footer>
+
+</div><!-- /page -->
+
+<script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.classList.add('visible');
+                observer.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Phone toggle interaction
+    ['t1','t2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => el.classList.toggle('off'));
+    });
+</script>
+
+</body>
+</html>
